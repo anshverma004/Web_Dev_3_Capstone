@@ -27,12 +27,26 @@ const PORT = process.env.PORT || process.env.SERVER_PORT || 4000;
 
 const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174")
     .split(",")
-    .map((o) => o.trim());
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
 
 // Middleware
 app.use(
     cors({
-        origin: allowedOrigins,
+        origin: (origin, callback) => {
+            // Allow requests with no origin (Postman, curl, health checks)
+            if (!origin) return callback(null, true);
+            const cleanOrigin = origin.replace(/\/+$/, "");
+            const isAllowed =
+                allowedOrigins.includes(cleanOrigin) ||
+                /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(cleanOrigin) ||
+                /^https:\/\/[a-z0-9-]+\.netlify\.app$/i.test(cleanOrigin) ||
+                /^http:\/\/localhost:\d+$/.test(cleanOrigin);
+            if (isAllowed) {
+                return callback(null, true);
+            }
+            return callback(new Error(`CORS blocked origin: ${origin}`));
+        },
         credentials: true
     })
 );

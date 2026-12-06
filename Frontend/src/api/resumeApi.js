@@ -1,4 +1,17 @@
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000/api";
+const resolveApiBase = () => {
+  const isLocalHost =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+  const raw =
+    import.meta.env.VITE_API_BASE ||
+    (isLocalHost ? "http://localhost:4000/api" : "https://resumeiq-backend.onrender.com/api");
+
+  const cleaned = raw.trim().replace(/\/+$/, "");
+  return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
+};
+
+const API_BASE = resolveApiBase();
 export const STREAM_UPLOAD_URL = `${API_BASE}/resume/stream`;
 
 const request = async (path, options = {}) => {

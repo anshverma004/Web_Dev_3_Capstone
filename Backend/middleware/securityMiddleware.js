@@ -6,13 +6,13 @@ export const securityHeadersMiddleware = (req, res, next) => {
     res.setHeader("X-DNS-Prefetch-Control", "off");
     const allowedFrameOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174")
         .split(",")
-        .map((o) => o.trim())
+        .map((o) => o.trim().replace(/\/+$/, ""))
         .filter(Boolean)
         .join(" ");
     // Allow our React Frontend (local & production) to embed /uploads/*.pdf inside Split-Screen Studio iframe
     res.setHeader(
         "Content-Security-Policy",
-        `frame-ancestors 'self' ${allowedFrameOrigins};`
+        `frame-ancestors 'self' https://*.vercel.app https://*.netlify.app ${allowedFrameOrigins};`
     );
     next();
 };
