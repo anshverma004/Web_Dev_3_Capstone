@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+Backend/node_modules/
+Frontend/node_modules/
+
+# Secrets & Environment Variables (NEVER commit!)
+.env
+.env.*
+!.env.example
+Backend/.env
+Backend/.env.*
+!Backend/.env.example
+Frontend/.env
+Frontend/.env.*
+!Frontend/.env.example
+
+# Personal Files, Uploaded Resumes & Test Resumes (Private!)
+Backend/uploads/
+Backend/test_resume's/
+*.pdf
+*.docx
+
+# Build Outputs & Logs
+Frontend/dist/
+dist/
+build/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
