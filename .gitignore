@@ -19,6 +19,7 @@ Backend/uploads/
 Backend/test_resume's/
 *.pdf
 *.docx
+!Ansh_Verm_Web_Dev_Capstone_Documentation.docx
 
 # Build Outputs & Logs
 Frontend/dist/
