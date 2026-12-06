@@ -5,7 +5,7 @@ const resolveApiBase = () => {
 
   const raw =
     import.meta.env.VITE_API_BASE ||
-    (isLocalHost ? "http://localhost:4000/api" : "https://resumeiq-backend.onrender.com/api");
+    (isLocalHost ? "http://localhost:4000/api" : "https://resumeiq-backend-xopd.onrender.com/api");
 
   const cleaned = raw.trim().replace(/\/+$/, "");
   return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
