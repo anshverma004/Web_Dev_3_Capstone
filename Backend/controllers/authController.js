@@ -24,6 +24,8 @@ const issueAuthCookie = (res, user) => {
         ...getCookieOptions(),
         maxAge: 24 * 60 * 60 * 1000
     });
+
+    return token;
 };
 
 export const register = async (req, res) => {
@@ -101,10 +103,11 @@ export const login = async (req, res) => {
             return res.status(401).json({ error: "Invalid email or password." });
         }
 
-        issueAuthCookie(res, user);
+        const token = issueAuthCookie(res, user);
 
         return res.status(200).json({
             message: "Logged in successfully",
+            token,
             user: {
                 id: user.id,
                 name: user.name,
@@ -193,11 +196,12 @@ export const oauthLogin = async (req, res) => {
             return res.status(403).json({ error: "Demo account is currently suspended." });
         }
 
-        issueAuthCookie(res, user);
+        const token = issueAuthCookie(res, user);
 
         return res.status(200).json({
             message: `Authenticated via ${chosenProvider} OAuth 2.0`,
             provider: chosenProvider,
+            token,
             user: {
                 id: user.id,
                 name: user.name,

@@ -1,29 +1,56 @@
+const LIVE_RENDER_API = "https://resumeiq-backend-xopd.onrender.com/api";
+const TOKEN_KEY = "resumeiq_auth_token";
+
 const resolveApiBase = () => {
   const isLocalHost =
     typeof window !== "undefined" &&
     (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
 
-  const raw =
-    import.meta.env.VITE_API_BASE ||
-    (isLocalHost ? "http://localhost:4000/api" : "https://resumeiq-backend-xopd.onrender.com/api");
+  let raw = (import.meta.env.VITE_API_BASE || "").trim();
 
-  const cleaned = raw.trim().replace(/\/+$/, "");
-  return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
+  if (!raw) {
+    return isLocalHost ? "http://localhost:4000/api" : LIVE_RENDER_API;
+  }
+
+  // Auto-fix missing protocol or misconfigured Render/Vercel URLs
+  if (!/^https?:\/\//i.test(raw)) {
+    raw = `https://${raw}`;
+  }
+  raw = raw.replace(/\/+$/, "").replace(/\/test$/i, "");
+
+  if (
+    !isLocalHost &&
+    (raw.includes("vercel.app") || raw.includes("resumeiq-backend.onrender.com"))
+  ) {
+    return LIVE_RENDER_API;
+  }
+
+  return raw.endsWith("/api") ? raw : `${raw}/api`;
 };
 
 const API_BASE = resolveApiBase();
 export const STREAM_UPLOAD_URL = `${API_BASE}/resume/stream`;
 
 const request = async (path, options = {}) => {
+  const token = typeof window !== "undefined" ? sessionStorage.getItem(TOKEN_KEY) : null;
+  const headers = { ...(options.headers || {}) };
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
     ...options,
+    headers,
   });
   let data = {};
   try {
     data = await res.json();
   } catch {
     data = {};
+  }
+  if (!res.ok && !data.error) {
+    data.error = `Request failed (HTTP ${res.status})`;
   }
   return { ok: res.ok, status: res.status, data };
 };
@@ -33,21 +60,34 @@ const request = async (path, options = {}) => {
 // ==========================================
 export const checkSessionApi = () => request("/me", { method: "GET" });
 
-export const authSubmitApi = (isRegisterMode, payload) =>
-  request(isRegisterMode ? "/register" : "/login", {
+export const authSubmitApi = async (isRegisterMode, payload) => {
+  const result = await request(isRegisterMode ? "/register" : "/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
+  if (result.ok && result.data?.token && typeof window !== "undefined") {
+    sessionStorage.setItem(TOKEN_KEY, result.data.token);
+  }
+  return result;
+};
 
-export const oauthLoginApi = (provider) =>
-  request("/oauth", {
+export const oauthLoginApi = async (provider) => {
+  const result = await request("/oauth", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ provider }),
   });
+  if (result.ok && result.data?.token && typeof window !== "undefined") {
+    sessionStorage.setItem(TOKEN_KEY, result.data.token);
+  }
+  return result;
+};
 
 export const logoutApi = async () => {
+  if (typeof window !== "undefined") {
+    sessionStorage.removeItem(TOKEN_KEY);
+  }
   const { ok } = await request("/logout", { method: "POST" });
   return ok;
 };

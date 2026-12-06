@@ -1,8 +1,15 @@
 import jwt from "jsonwebtoken";
 import database from "../database.js";
 
+const extractToken = (req) => {
+    if (req.cookies?.token) return req.cookies.token;
+    const authHeader = req.headers.authorization || "";
+    if (authHeader.startsWith("Bearer ")) return authHeader.slice(7).trim();
+    return null;
+};
+
 export const authenticateToken = async (req, res, next) => {
-    const token = req.cookies.token;
+    const token = extractToken(req);
 
     if (!token) {
         return res.status(401).json({ error: "Access denied. Please log in first." });
@@ -56,7 +63,7 @@ export const requireRole = (...allowedRoles) => {
 
 // Optional Auth Middleware (attaches req.user if logged in, otherwise proceeds anonymously)
 export const optionalAuth = async (req, res, next) => {
-    const token = req.cookies.token;
+    const token = extractToken(req);
     if (!token) return next();
 
     try {
