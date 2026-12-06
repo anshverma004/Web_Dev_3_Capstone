@@ -17,14 +17,14 @@ const database = mysql.createPool({
     queueLimit: 0
 });
 
-// A quick test to ensure it connects
+// Test initial database connection
 database.getConnection()
     .then(connection => {
-        console.log("✅ MySQL Database connected successfully!");
+        console.log("MySQL connected.");
         connection.release();
     })
     .catch(err => {
-        console.error("❌ MySQL Connection Failed:", err.message);
+        console.error("MySQL connection failed:", err.message);
     });
 
 export default database;

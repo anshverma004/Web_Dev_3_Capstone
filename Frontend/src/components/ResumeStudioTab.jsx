@@ -166,7 +166,7 @@ function ResumeStudioTab({
               <AtsScoreGauge score={profile.ats_score} size={128} />
               <div className="space-y-2">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-indigo-400">
-                  AI Recruiter Synthesis
+                  Candidate Summary
                 </span>
                 <p className="text-sm text-slate-200 leading-relaxed">
                   {profile.summary || "Not available"}

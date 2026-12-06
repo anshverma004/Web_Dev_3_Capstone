@@ -418,9 +418,9 @@ export const runBackgroundJobIndexer = async () => {
         }
 
         const totalIndexed = await indexJobsForQuery(primarySkill, secondarySkill, "India", true);
-        console.log(`⚡ [24h Job Indexer] Synced ${totalIndexed} fresh (<24h) postings into MySQL.`);
+        console.log(`[jobs] indexed ${totalIndexed} recent postings.`);
     } catch (err) {
-        console.warn("⚠️ [24h Job Indexer] Sync warning:", err.message);
+        console.warn("[jobs] sync failed:", err.message);
     } finally {
         isIndexing = false;
     }

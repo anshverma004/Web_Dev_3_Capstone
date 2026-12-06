@@ -10,7 +10,7 @@ const ensureColumnExists = async (tableName, columnName, alterSql) => {
     );
     if (cols.length === 0) {
         await database.query(alterSql);
-        console.log(`✅ [Portal Schema] Added column '${columnName}' to '${tableName}'`);
+        console.log(`[schema] added column '${columnName}' to '${tableName}'`);
     }
 };
 
@@ -178,7 +178,7 @@ export const initPortalSchemaAndSeed = async () => {
         // 7. Seed Realistic Non-Personal Demo Accounts & Sample Portal Data (Idempotent)
         await seedDemoAccountsAndJobs();
     } catch (err) {
-        console.error("❌ [Portal Schema] Initialization Error:", err.message);
+        console.error("[schema] init failed:", err.message);
     }
 };
 
@@ -353,6 +353,6 @@ const seedDemoAccountsAndJobs = async () => {
             );
         }
 
-        console.log("✅ [Portal Schema] Seeded demo accounts (Admin, Recruiter, Candidate) and sample portal jobs.");
+        console.log("[seed] demo accounts and sample jobs ready.");
     }
 };

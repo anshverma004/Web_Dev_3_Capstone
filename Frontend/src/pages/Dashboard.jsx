@@ -15,32 +15,32 @@ import ProfileSettingsTab from "../components/ProfileSettingsTab";
 
 const TAB_TITLES = {
   overview: {
-    title: "Command Overview",
-    subtitle: "Executive ATS readiness metrics, priority fixes & version progression",
+    title: "Dashboard",
+    subtitle: "Overview of your latest resume score, skills, and saved versions",
   },
   "portal-jobs": {
-    title: "Portal Jobs & Internships",
-    subtitle: "Discover verified employer openings and apply with your AI-scored resume",
+    title: "Job Board",
+    subtitle: "Browse open internships and full-time roles posted by employers",
   },
   applications: {
-    title: "My Applications Tracker",
-    subtitle: "Track live application statuses, recruiter feedback notes & attached resumes",
+    title: "My Applications",
+    subtitle: "Track your application status and feedback from recruiters",
   },
   studio: {
-    title: "AI Resume Studio (Split-Screen Audit)",
-    subtitle: "Inspect your uploaded PDF document side-by-side with Gemini AI insights",
+    title: "Resume Analyzer",
+    subtitle: "View your uploaded resume alongside your ATS score and improvement tips",
   },
   jobs: {
-    title: "Live 24h External Job Matcher",
-    subtitle: "Real-time postings from LinkedIn India, Internshala & Remote boards (<24h)",
+    title: "External Job Matches",
+    subtitle: "Recent listings from LinkedIn, Internshala, and Remotive posted within 24 hours",
   },
   versions: {
-    title: "Resume Version Vault",
-    subtitle: "Upload new PDF/DOCX resumes and compare ATS score progression across revisions",
+    title: "My Resumes",
+    subtitle: "Upload a new PDF or DOCX resume and compare earlier versions",
   },
   profile: {
-    title: "Profile, Portfolio & Notifications",
-    subtitle: "Manage your candidate details, GitHub/LinkedIn links, alerts & password",
+    title: "Profile & Alerts",
+    subtitle: "Update your contact links, view status notifications, or change password",
   },
 };
 

@@ -131,8 +131,6 @@ export const processResume = async (req, res) => {
         const fileBuffer = fs.readFileSync(filePath);
 
         if (fileType === "pdf") {
-            // const pdfParser = new PDFParse(new Uint8Array(fileBuffer));
-            // extractedText = await pdfParser.text;
             const pdfParser = new PDFParse({ data: fileBuffer });
             const pdfResult = await pdfParser.getText();
             extractedText = pdfResult.text;
@@ -142,35 +140,29 @@ export const processResume = async (req, res) => {
             extractedText = result.value;
         }
 
-        // SCANNED IMAGE FIX: Skip AI, Save Empty Profile, Return Friendly Message
+        // Skip AI if document appears to be an image-only scan
         if (!extractedText || extractedText.trim().length < 20) {
-            // await database.query(
-            //     "INSERT INTO ai_parsed_data (document_id, ats_score, summary, skills, education, experience) VALUES (?, ?, ?, ?, ?, ?)",
-            //     [documentId, 0, "", JSON.stringify([]), "", ""]
-            // );
             await database.query(
                 "INSERT INTO ai_parsed_data (document_id, ats_score, summary, skills, education, experience, projects, certifications) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 [documentId, 0, "", JSON.stringify([]), "", "", "", ""]
             );
             return res.status(200).json({
-                message: "File securely uploaded! However, it appears to be a scanned image, so our AI could not read the text. Please upload a digital text document for AI analysis."
+                message: "File uploaded, but no selectable text was detected. Please upload a digital PDF or DOCX."
             });
         }
 
-        // STEP 3: Maximum Quality AI Prompt
-        // process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
         aiQueue.updateProgress(userId, {
-            stage: "AI_AUDIT",
+            stage: "ANALYZING",
             percent: 75,
-            detail: "Running Google Gemini 3.8 ATS Semantic Audit & Scoring..."
+            detail: "Analyzing resume structure and ATS score..."
         });
         const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-        const prompt = `You are an expert HR AI and ATS (Applicant Tracking System). Rigorously analyze the following resume text.
+        const prompt = `You are an experienced technical recruiter and ATS reviewer. Analyze the following resume text.
     Return strictly as a JSON object with these EXACT keys, and no other text:
-    - "ats_score": Integer from 0-100 grading the professionalism and impact of the content.
-    - "summary": A highly professional 2-sentence summary of the candidate.
-    - "skills": An array of strings representing technical and hard skills found. If none, return [].
+    - "ats_score": Integer from 0-100 grading the clarity, skills, and impact of the content.
+    - "summary": A concise 2-sentence summary of the candidate.
+    - "skills": An array of strings representing technical skills found. If none, return [].
     - "education": A string summarizing all education. If none, return "Not specified".
     - "experience": A string summarizing work history. If none, return "Not specified".
     - "projects": A string summarizing all projects and technologies used. If none, return "Not specified".
@@ -180,25 +172,6 @@ export const processResume = async (req, res) => {
     ${extractedText}`;
 
         let response;
-        // let retries = 3;
-        // while (retries > 0) {
-        //     try {
-        //         response = await ai.models.generateContent({
-        //             model: "gemini-flash-latest",
-        //             contents: prompt,
-        //             config: { responseMimeType: "application/json" }
-        //         });
-        //         break;
-        //     } catch (err) {
-        //         if (err.message && err.message.includes("503") && retries > 1) {
-        //             retries--;
-        //             await new Promise(resolve => setTimeout(resolve, 2000));
-        //         } else {
-        //             throw err;
-        //         }
-        //     }
-        // }
-        // const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
         const modelsToTry = ["gemini-3.8-flash", "gemini-flash-lite-latest", "gemini-flash-latest"];
         let lastError;
 
@@ -212,7 +185,7 @@ export const processResume = async (req, res) => {
                 break;
             } catch (err) {
                 lastError = err;
-                console.warn(`Model ${modelName} failed (status: ${err.status || "unknown"}), trying next fallback model...`);
+                console.warn(`Model ${modelName} unavailable (status: ${err.status || "unknown"}), retrying fallback.`);
                 await new Promise(resolve => setTimeout(resolve, 1000));
             }
         }
@@ -223,11 +196,6 @@ export const processResume = async (req, res) => {
 
         const parsedData = JSON.parse(response.text);
 
-        // STEP 4: Save AI Data to Database
-        // await database.query(
-        //     "INSERT INTO ai_parsed_data (document_id, ats_score, summary, skills, education, experience) VALUES (?, ?, ?, ?, ?, ?)",
-        //     [documentId, parsedData.ats_score, parsedData.summary, JSON.stringify(parsedData.skills), parsedData.education, parsedData.experience]
-        // );
         const atsScore = Number(parsedData.ats_score) || 0;
         const summary = parsedData.summary || "";
         const skills = JSON.stringify(Array.isArray(parsedData.skills) ? parsedData.skills : []);
@@ -236,10 +204,6 @@ export const processResume = async (req, res) => {
         const projects = typeof parsedData.projects === "string" ? parsedData.projects : JSON.stringify(parsedData.projects || "Not specified");
         const certifications = typeof parsedData.certifications === "string" ? parsedData.certifications : JSON.stringify(parsedData.certifications || "Not specified");
 
-        // await database.query(
-        //     "INSERT INTO ai_parsed_data (document_id, ats_score, summary, skills, education, experience) VALUES (?, ?, ?, ?, ?, ?)",
-        //     [documentId, atsScore, summary, skills, education, experience]
-        // );
         await database.query(
             "INSERT INTO ai_parsed_data (document_id, ats_score, summary, skills, education, experience, projects, certifications) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             [documentId, atsScore, summary, skills, education, experience, projects, certifications]
@@ -474,169 +438,7 @@ export const getResumeHistory = async (req, res) => {
     }
 };
 
-// --- HELPER: CLEAN HTML TO PLAIN TEXT ---
-const cleanHtmlText = (str) => (str ? str.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : "");
-
-// --- HELPER: FETCH REAL-TIME JOBS FROM LINKEDIN (INDIA / LOCATION-AWARE + DESCRIPTION SNIPPET) ---
-const fetchLinkedInJobs = async (query, location = "India", isFresher = false) => {
-    try {
-        // f_E=1,2 filters for Internship (1) and Entry-Level (2) when the user is a student/fresher
-        const expFilter = isFresher ? "&f_E=1%2C2" : "";
-        const locParam = location ? `&location=${encodeURIComponent(location)}` : "&location=India";
-        const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(query)}${locParam}&f_TPR=r604800${expFilter}&sortBy=DD&start=0`;
-        const res = await fetch(url, {
-            headers: {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-            }
-        });
-        if (!res.ok) return [];
-        const html = await res.text();
-
-        const rawJobs = [];
-        const cardBlocks = html.split("base-search-card__info");
-        for (let i = 1; i < cardBlocks.length && rawJobs.length < 4; i++) {
-            const block = cardBlocks[i];
-            const prevBlock = cardBlocks[i - 1];
-
-            const titleMatch = block.match(/<h3[^>]*class="[^"]*base-search-card__title[^"]*"[^>]*>([\s\S]*?)<\/h3>/i);
-            const companyMatch = block.match(/<h4[^>]*class="[^"]*base-search-card__subtitle[^"]*"[^>]*>([\s\S]*?)<\/h4>/i);
-            const locationMatch = block.match(/<span[^>]*class="[^"]*job-search-card__location[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
-            const dateMatch = block.match(/<time[^>]*datetime="([^"]+)"[^>]*>([\s\S]*?)<\/time>/i);
-            const linkMatch = prevBlock.match(/href="(https:\/\/[^"]*linkedin\.com\/jobs\/view\/[^"?]+)[?"]/i) || block.match(/href="(https:\/\/[^"]*linkedin\.com\/jobs\/view\/[^"?]+)[?"]/i);
-            const urnMatch = prevBlock.match(/jobPosting:(\d+)/i) || linkMatch?.[1]?.match(/-(\d+)$/);
-
-            const title = cleanHtmlText(titleMatch?.[1]);
-            const company = cleanHtmlText(companyMatch?.[1]);
-            if (title && company) {
-                rawJobs.push({
-                    jobId: urnMatch?.[1] || null,
-                    job_title: title,
-                    company_name: company,
-                    platform: "LinkedIn",
-                    location: cleanHtmlText(locationMatch?.[1]) || location,
-                    posted_date: dateMatch?.[1] ? new Date(dateMatch[1]).toISOString() : new Date().toISOString(),
-                    posted_ago: cleanHtmlText(dateMatch?.[2]) || "Recently",
-                    job_url: linkMatch?.[1] || `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(title)}`
-                });
-            }
-        }
-
-        // Fetch real job description snippet & seniority level from LinkedIn's public detail endpoint
-        const enrichedJobs = await Promise.all(
-            rawJobs.map(async (job) => {
-                let descriptionSnippet = "";
-                let seniority = isFresher ? "Entry Level / Internship" : "Associate";
-                if (job.jobId) {
-                    try {
-                        const detailRes = await fetch(`https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${job.jobId}`, {
-                            headers: { "User-Agent": "Mozilla/5.0" }
-                        });
-                        if (detailRes.ok) {
-                            const detailHtml = await detailRes.text();
-                            const descMatch = detailHtml.match(/<div[^>]*class="[^"]*show-more-less-html__markup[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
-                            const seniorityMatch = detailHtml.match(/Seniority level[\s\S]*?<span[^>]*class="[^"]*description__job-criteria-text[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
-                            descriptionSnippet = cleanHtmlText(descMatch?.[1]).substring(0, 400);
-                            if (seniorityMatch?.[1]) {
-                                seniority = cleanHtmlText(seniorityMatch[1]);
-                            }
-                        }
-                    } catch {
-                        // Ignore individual detail errors
-                    }
-                }
-                const { jobId, ...rest } = job;
-                return {
-                    ...rest,
-                    seniority_level: seniority,
-                    description_snippet: descriptionSnippet || `${job.job_title} role at ${job.company_name}`
-                };
-            })
-        );
-
-        return enrichedJobs;
-    } catch (err) {
-        console.warn("LinkedIn fetch warning:", err.message);
-        return [];
-    }
-};
-
-// --- HELPER: FETCH REAL-TIME INTERNSHIPS FROM INTERNSHALA (INDIA STUDENT & FRESHER PLATFORM) ---
-const fetchInternshalaJobs = async (primarySkill) => {
-    try {
-        const slug = primarySkill.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "python";
-        const url = `https://internshala.com/internships/${slug}-internship`;
-        const res = await fetch(url, {
-            headers: {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-            }
-        });
-        if (!res.ok) return [];
-        const html = await res.text();
-
-        const jobs = [];
-        const blocks = html.split("individual_internship");
-        for (let i = 1; i < blocks.length && jobs.length < 4; i++) {
-            const block = blocks[i];
-            const titleMatch = block.match(/<h3[^>]*class="[^"]*job-internship-name[^"]*"[^>]*>([\s\S]*?)<\/h3>/i) || block.match(/id="job_title"[^>]*>([\s\S]*?)<\//i);
-            const companyMatch = block.match(/<p[^>]*class="[^"]*company-name[^"]*"[^>]*>([\s\S]*?)<\/p>/i);
-            const locMatch = block.match(/<span[^>]*>\s*<a[^>]*class="[^"]*location_link[^"]*"[^>]*>([\s\S]*?)<\/a>/i) || block.match(/<a>(Work from home)<\/a>/i);
-            const hrefMatch = block.match(/data-href="(\/internship\/detail\/[^"]+)"/i) || block.match(/href="(\/internship\/detail\/[^"]+)"/i);
-
-            const title = cleanHtmlText(titleMatch?.[1]);
-            const company = cleanHtmlText(companyMatch?.[1]);
-            if (title && company) {
-                jobs.push({
-                    job_title: title,
-                    company_name: company,
-                    platform: "Internshala",
-                    location: cleanHtmlText(locMatch?.[1]) || "India / Work From Home",
-                    seniority_level: "Internship",
-                    posted_date: new Date().toISOString(),
-                    posted_ago: "Recently",
-                    job_url: hrefMatch?.[1] ? `https://internshala.com${hrefMatch[1]}` : `https://internshala.com/internships/${slug}-internship`,
-                    description_snippet: `${title} internship at ${company} requiring ${primarySkill} and core development skills.`
-                });
-            }
-        }
-        return jobs;
-    } catch (err) {
-        console.warn("Internshala fetch warning:", err.message);
-        return [];
-    }
-};
-
-// --- HELPER: FETCH REAL-TIME JOBS FROM REMOTIVE (FILTERED TO WORLDWIDE / INDIA-FRIENDLY REMOTE) ---
-const fetchRemotiveJobs = async (primarySkill) => {
-    try {
-        const url = `https://remotive.com/api/remote-jobs?search=${encodeURIComponent(primarySkill)}&limit=8`;
-        const res = await fetch(url);
-        if (!res.ok) return [];
-        const data = await res.json();
-        const indiaEligible = (data.jobs || []).filter((job) => {
-            const loc = (job.candidate_required_location || "").toLowerCase();
-            return loc.includes("worldwide") || loc.includes("india") || loc.includes("anywhere") || loc === "";
-        });
-
-        const selected = (indiaEligible.length > 0 ? indiaEligible : (data.jobs || [])).slice(0, 3);
-        return selected.map((job) => ({
-            job_title: job.title,
-            company_name: job.company_name,
-            platform: "Remotive",
-            location: job.candidate_required_location || "Remote (Worldwide)",
-            seniority_level: "Remote Tech Role",
-            posted_date: job.publication_date ? new Date(job.publication_date).toISOString() : new Date().toISOString(),
-            posted_ago: job.publication_date ? job.publication_date.split("T")[0] : "Recently",
-            job_url: job.url,
-            tags: job.tags || [],
-            description_snippet: cleanHtmlText(job.description).substring(0, 400)
-        }));
-    } catch (err) {
-        console.warn("Remotive fetch warning:", err.message);
-        return [];
-    }
-};
-
-// --- REAL-TIME JOB SEARCH & AI RESUME MATCHER (POWERED BY BACKGROUND MYSQL INDEXER & CACHE) ---
+// Match candidate resume against recently indexed jobs
 export const matchRealTimeJobs = async (req, res) => {
     const startTimeMs = Date.now();
     const userId = req.user.id;

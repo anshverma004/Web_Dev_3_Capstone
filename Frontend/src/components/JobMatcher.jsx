@@ -107,20 +107,20 @@ function JobMatcher({ hasProfile, documentId }) {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-md">
-                Background Cron Indexer Active
+                Recent Jobs (24h)
               </span>
               {engineMetrics && (
                 <span className="text-[11px] font-mono text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-md">
-                  {engineMetrics.mode} • {engineMetrics.response_time_ms}ms •{" "}
-                  {engineMetrics.total_indexed_in_db || jobs.length} Indexed in MySQL
+                  {engineMetrics.response_time_ms}ms •{" "}
+                  {engineMetrics.total_indexed_in_db || jobs.length} indexed
                 </span>
               )}
             </div>
             <h2 className="text-lg font-bold text-white mt-2 font-display">
-              Pre-Indexed Multi-Platform Job Engine (MySQL + Vector Pre-Filter)
+              External Job Matches
             </h2>
             <p className="text-xs text-slate-400">
-              Background cron worker indexes LinkedIn India, Internshala &amp; Remote feeds every 15 mins into MySQL for instant matching.
+              Recent postings from LinkedIn, Internshala, and Remotive matched against your latest resume.
             </p>
           </div>
 

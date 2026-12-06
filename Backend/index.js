@@ -65,7 +65,7 @@ app.use("/api/admin", adminRoutes);
 app.get("/api/test", (req, res) => {
     res.json({
         status: "ok",
-        message: "ResumeIQ Full-Stack Job & Internship Portal + AI Resume API is running!"
+        message: "API server is running."
     });
 });
 
@@ -84,7 +84,7 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, async () => {
-    console.log(`🚀 Server is running on http://localhost:${PORT}`);
+    console.log(`Server running on http://localhost:${PORT}`);
     await initPortalSchemaAndSeed();
     await ensureDatabaseIndexes();
     startJobIndexerCron();

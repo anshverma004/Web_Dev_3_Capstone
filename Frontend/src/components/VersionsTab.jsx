@@ -77,17 +77,14 @@ function VersionsTab({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-mono uppercase tracking-wider text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-md">
-                Async AI Worker Queue + SSE Stream
-              </span>
-              <span className="text-[11px] font-mono text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-md">
-                {activeProfile?.storage_provider || "R2 / Edge Storage Adapter"}
+                Resume Upload
               </span>
             </div>
             <h2 className="text-lg font-bold text-white font-display">
-              Upload New Resume Revision (PDF or DOCX)
+              Upload Resume (PDF or DOCX)
             </h2>
             <p className="text-xs text-slate-400">
-              Streams live worker progress via Server-Sent Events (SSE), invalidates RAM cache, and archives to MySQL.
+              Upload a new resume to parse skills, calculate your ATS score, and save it to your history.
             </p>
           </div>
         </div>
@@ -108,8 +105,8 @@ function VersionsTab({
             className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-indigo-600/25 transition cursor-pointer shrink-0"
           >
             {uploading
-              ? "Streaming AI Worker Queue..."
-              : "Upload & Analyze Revision"}
+              ? "Uploading & Analyzing..."
+              : "Upload & Analyze Resume"}
           </button>
         </form>
 
@@ -155,10 +152,10 @@ function VersionsTab({
         <div className="p-6 border-b border-white/[0.07] flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-white font-display">
-              Archived Resume Revisions ({history.length})
+              Saved Resumes ({history.length})
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Backed by MySQL Composite Index (`user_id, id DESC`) &amp; 1ms In-Memory Cache.
+              Switch between past uploads to compare how your ATS score changed.
             </p>
           </div>
         </div>

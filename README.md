@@ -1,152 +1,109 @@
-# ResumeIQ — Job & Internship Portal + AI Resume & CV Analyzer
+# ResumeIQ — Job & Internship Portal with Resume ATS Analyzer
 
-A full-stack **Job & Internship Portal** supercharged with an **AI Resume & CV Analyzer** and **Real-Time 24-Hour External Job Intelligence Engine**. Built with React, Tailwind CSS, Node.js, Express, MySQL, and Google Gemini AI.
+A full-stack web application built for managing job and internship postings, candidate applications, role-based dashboards, and resume ATS feedback.
 
----
+## Overview
 
-## Key Features
-
-### 1. Secure Authentication & Role-Based Access Control (RBAC)
-- **Three Distinct Roles:** `Candidate / Student`, `Employer / Recruiter`, and `Admin`.
-- **Security:** `bcryptjs` password hashing, JWT stored in `httpOnly` cookies, backend `requireRole(...)` authorization middleware on all protected routes, sliding-window IP rate limiting, and security headers.
-- **Account Management:** Register with role selection, login/logout, password change, and 1-click Demo OAuth login.
-
-### 2. Candidate / Student Workspace
-- **Public & Portal Job Discovery (`/jobs`):** Search and filter verified recruiter openings by keyword, job type (`Internship`, `Full-Time`, `Part-Time`, `Contract`), work mode (`Remote`, `Hybrid`, `On-site`), location, and skills, with pagination.
-- **In-App Application Workflow:** Apply with a saved resume version + cover letter, automatic duplicate application prevention (`409 Conflict` + DB `UNIQUE` constraint), and report suspicious listings.
-- **My Applications Tracker:** Track real-time status (`Applied`, `Shortlisted`, `Interview`, `Rejected`), view recruiter feedback notes, and withdraw applications with confirmation.
-- **Profile & Notifications:** Edit personal headline, bio, education, skills, GitHub/LinkedIn/Portfolio links, and view unread application status notifications.
-- **AI Resume Studio (Bonus Standout Feature):**
-  - Upload PDF/DOCX resumes with live Server-Sent Events (SSE) progress streaming.
-  - Gemini AI extracts 0–100 ATS score, actionable improvement checklist, skills, projects, education, experience, and certifications.
-  - Split-screen embedded PDF viewer + version vault (`v1`, `v2`, `v3`) + 24-hour external job matcher (LinkedIn India, Internshala, Remotive) backed by a MySQL background cron indexer.
-
-### 3. Employer / Recruiter Workspace
-- **Company Profile Management:** Create and edit organization name, industry, description, website, and location, with Admin verification badges.
-- **Full Job Posting CRUD:** Create, edit, publish/draft/close, and delete job/internship openings (with ownership checks and delete confirmation).
-- **Applicant Pipeline:** Filter applicants per job, inspect candidate profiles, portfolio links, uploaded Resume PDFs, and **AI ATS Scores**, update status (`Shortlisted`, `Interview`, `Rejected`), and send recruiter notes that automatically trigger candidate notifications.
-
-### 4. Admin Moderation Workspace
-- **Platform Analytics:** Live counts for users by role, companies, jobs, reported listings, applications, and AI resumes analyzed.
-- **User Governance:** Manage roles and suspend/reactivate accounts (with confirmation).
-- **Company Verification:** Approve (`verified`) or `rejected` employer company profiles.
-- **Job Moderation:** Inspect user-reported listings, dismiss flags, or permanently remove listings.
-
----
+ResumeIQ brings candidates, recruiters, and admins into one platform:
+- **Candidates** can build their profile, upload PDF/DOCX resumes for ATS scoring and feedback, browse and filter open jobs, apply with a cover note, track application statuses, and view notifications.
+- **Recruiters** can set up a company profile, create/edit/delete job and internship listings, filter applicants by role, inspect candidate resumes and ATS scores, update statuses (`Shortlisted`, `Interview`, `Rejected`), and send feedback notes.
+- **Admins** can monitor platform activity, manage user roles and account status, verify or reject company profiles, and moderate reported job listings.
 
 ## Tech Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | React 19, Vite 8, Tailwind CSS 4 |
-| **Backend** | Node.js, Express 5, Multer, `pdf-parse`, Mammoth, `@google/genai` |
-| **Database** | MySQL (`mysql2/promise`) with relational foreign keys & composite indexes |
-| **Authentication** | JWT (`jsonwebtoken`), HTTP-only cookies (`cookie-parser`), `bcryptjs` |
+- **Frontend:** React, Vite, Tailwind CSS
+- **Backend:** Node.js, Express, Multer, `pdf-parse`, Mammoth, `@google/genai`
+- **Database:** MySQL (`mysql2/promise`)
+- **Auth & Security:** JWT (`httpOnly` cookies), `bcryptjs`, role-based authorization middleware, rate limiting
 
----
-
-## Folder Structure
+## Project Structure
 
 ```text
-AI_Resume_And_CV_Analyzer/
 ├── Backend/
-│   ├── controllers/        # authController, portalController, recruiterController, adminController, resumeController
-│   ├── middleware/         # authMiddleware (JWT + requireRole RBAC), securityMiddleware (Rate limiter + headers)
-│   ├── routes/             # authRoutes, portalRoutes, recruiterRoutes, adminRoutes, resumeRoutes
-│   ├── services/           # portalSchema (auto-schema & seed), jobIndexer, cacheService, aiQueue, storageService
-│   ├── database.js         # MySQL connection pool
-│   ├── index.js            # Express app entry point
-│   └── .env.example        # Required environment variable names (no secrets)
+│   ├── controllers/    # Auth, portal, recruiter, admin, and resume handlers
+│   ├── middleware/     # JWT verification, RBAC role guards, security headers & rate limiting
+│   ├── routes/         # Modular Express routers
+│   ├── services/       # Schema setup/seeding, caching, job indexer, storage helper
+│   ├── database.js     # MySQL pool configuration (supports local & cloud TLS)
+│   ├── index.js        # Express server entry point
+│   └── .env.example
 ├── Frontend/
 │   ├── src/
-│   │   ├── api/            # Centralized REST API client (resumeApi.js)
-│   │   ├── components/     # AuthForm, Sidebar, PortalJobsTab, MyApplicationsTab, ProfileSettingsTab, ResumeStudioTab, JobMatcher, VersionsTab, AtsScoreGauge
-│   │   ├── pages/          # LandingPage, Dashboard (Candidate), RecruiterDashboard, AdminDashboard
-│   │   └── App.jsx         # Role-based router + Public routes + 404 Not Found
+│   │   ├── api/        # REST API client wrapper
+│   │   ├── components/ # Sidebar, forms, job board, applications, resume analyzer
+│   │   ├── pages/      # Landing page and role-specific dashboards
+│   │   └── App.jsx
+│   ├── vercel.json     # SPA route rewrites for production
 │   └── .env.example
-├── .gitignore              # Excludes .env, node_modules, uploads/, and personal files
 └── README.md
 ```
 
----
+## Database Tables
 
-## Database Schema Overview (MySQL)
+Tables are created automatically when the backend starts (`Backend/services/portalSchema.js`):
 
-All tables are automatically created and indexed on server startup via `Backend/services/portalSchema.js` and `Backend/services/jobIndexer.js`:
+- `users` — accounts with `role` (`candidate`, `recruiter`, `admin`) and `is_active`
+- `candidate_profiles` — bio, education, skills, GitHub, LinkedIn, and portfolio links
+- `companies` — employer details and verification status (`pending`, `verified`, `rejected`)
+- `portal_jobs` — job/internship listings, skills, deadline, status, and report flags
+- `applications` — candidate applications with `UNIQUE(job_id, candidate_id)` duplicate prevention
+- `notifications` — alerts triggered on application submission and status updates
+- `user_documents` & `ai_parsed_data` — uploaded resume metadata and parsed ATS details
+- `live_jobs` & `job_match_cache` — recently indexed external job listings and match cache
 
-1. **`users`**: `id`, `name`, `email (UNIQUE)`, `password (bcrypt)`, `role (candidate|recruiter|admin)`, `is_active`, `created_at`
-2. **`candidate_profiles`**: `user_id (PK, FK)`, `headline`, `phone`, `location`, `bio`, `education`, `experience_level`, `skills_text`, `github_url`, `linkedin_url`, `portfolio_url`
-3. **`companies`**: `id`, `owner_id (UNIQUE, FK)`, `name`, `industry`, `description`, `website`, `location`, `logo_url`, `verification_status (pending|verified|rejected)`
-4. **`portal_jobs`**: `id`, `company_id (FK)`, `recruiter_id (FK)`, `title`, `description`, `job_type`, `work_mode`, `location`, `stipend_salary`, `skills_required`, `experience_required`, `eligibility`, `deadline`, `status (published|draft|closed)`, `is_reported`, `report_reason`
-5. **`applications`**: `id`, `job_id (FK)`, `candidate_id (FK)`, `document_id`, `resume_url`, `ats_score_snapshot`, `cover_letter`, `status (applied|shortlisted|interview|rejected)`, `recruiter_notes`, `UNIQUE(job_id, candidate_id)`
-6. **`notifications`**: `id`, `user_id (FK)`, `title`, `message`, `type`, `is_read`, `created_at`
-7. **`user_documents`** & **`ai_parsed_data`**: Uploaded PDF/DOCX metadata and Gemini AI structured ATS profiles.
-8. **`live_jobs`** & **`job_match_cache`**: Background-indexed `<24h` external job postings and cached AI matches.
+## Main API Routes
 
----
-
-## Key REST API Endpoints
-
-| Method | Endpoint | Access / Role | Description |
+| Method | Route | Role | Purpose |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/register` | Public | Register as `candidate` or `recruiter` |
-| `POST` | `/api/login` | Public | Authenticate and set HTTP-only JWT cookie |
-| `POST` | `/api/logout` | Authenticated | Clear session cookie |
-| `GET` | `/api/me` | Authenticated | Fetch current authenticated user & role |
-| `PUT` | `/api/auth/password` | Authenticated | Change account password |
-| `GET / PUT` | `/api/profile` | Authenticated | View / update candidate profile & portfolio links |
-| `GET` | `/api/portal/jobs` | Public / Optional Auth | Search & filter published portal jobs with pagination |
-| `GET` | `/api/portal/jobs/:id` | Public / Optional Auth | Fetch detailed job listing & company info |
-| `POST` | `/api/portal/jobs/:id/report` | Authenticated | Report a listing to administrators |
-| `POST` | `/api/applications` | `candidate` | Apply to a job (prevents duplicates, notifies recruiter) |
-| `GET` | `/api/applications/me` | `candidate` | View submitted applications & recruiter notes |
-| `DELETE` | `/api/applications/:id` | `candidate` | Withdraw an application |
-| `GET / PATCH` | `/api/notifications` | Authenticated | View notifications & mark read |
-| `GET / PUT` | `/api/recruiter/company` | `recruiter`, `admin` | View or create/update company profile |
-| `GET / POST / PUT / DELETE` | `/api/recruiter/jobs` | `recruiter`, `admin` | Full CRUD for recruiter job & internship postings |
-| `GET` | `/api/recruiter/applicants` | `recruiter`, `admin` | List applicants with resume PDF & AI ATS score |
-| `PATCH` | `/api/recruiter/applications/:id` | `recruiter`, `admin` | Update applicant status & notes (notifies candidate) |
-| `GET` | `/api/admin/overview` | `admin` | Platform-wide statistics |
-| `GET / PATCH` | `/api/admin/users` | `admin` | List users, update roles, suspend/activate |
-| `GET / PATCH` | `/api/admin/companies` | `admin` | Verify or reject company profiles |
-| `GET / DELETE` | `/api/admin/jobs` | `admin` | Moderate & delete reported job listings |
-| `POST` | `/api/resume/upload` | Authenticated | Upload PDF/DOCX resume for Gemini AI ATS parsing |
-| `GET` | `/api/resume/profile` | Authenticated | Fetch parsed AI resume analysis & ATS checklist |
-| `GET` | `/api/resume/jobs` | Authenticated | Match resume against indexed `<24h` external jobs |
+| `POST` | `/api/register` | Public | Register as candidate or recruiter |
+| `POST` | `/api/login` | Public | Sign in and set session cookie |
+| `POST` | `/api/logout` | Any auth | Clear session cookie |
+| `GET` | `/api/me` | Any auth | Get current logged-in user |
+| `PUT` | `/api/auth/password` | Any auth | Change account password |
+| `GET / PUT` | `/api/profile` | Any auth | View or update candidate profile & links |
+| `GET` | `/api/portal/jobs` | Public | Search & filter open jobs with pagination |
+| `GET` | `/api/portal/jobs/:id` | Public | View single job and company details |
+| `POST` | `/api/portal/jobs/:id/report` | Any auth | Report a job listing |
+| `POST` | `/api/applications` | Candidate | Submit application (blocks duplicates) |
+| `GET` | `/api/applications/me` | Candidate | View submitted applications & status |
+| `DELETE` | `/api/applications/:id` | Candidate | Withdraw an application |
+| `GET / PATCH` | `/api/notifications` | Any auth | View notifications and mark as read |
+| `GET / PUT` | `/api/recruiter/company` | Recruiter | Create or update company profile |
+| `GET / POST / PUT / DELETE` | `/api/recruiter/jobs` | Recruiter | Manage job and internship listings |
+| `GET` | `/api/recruiter/applicants` | Recruiter | View applicants, resumes & ATS scores |
+| `PATCH` | `/api/recruiter/applications/:id` | Recruiter | Update status & notes (notifies candidate) |
+| `GET` | `/api/admin/overview` | Admin | Platform counts and summary |
+| `GET / PATCH` | `/api/admin/users` | Admin | Manage user roles and account status |
+| `GET / PATCH` | `/api/admin/companies` | Admin | Verify or reject company profiles |
+| `GET / DELETE` | `/api/admin/jobs` | Admin | Review and remove reported listings |
+| `POST / GET` | `/api/resume/*` | Any auth | Upload resume, view ATS profile & history |
 
----
+## Local Setup
 
-## Local Setup Instructions
+1. Create a MySQL database (for example, `ai_resume_and_cv_analyzer`).
+2. Set up the backend:
+   ```bash
+   cd Backend
+   cp .env.example .env
+   # Add your MySQL credentials, JWT_SECRET, and GEMINI_API_KEY in .env
+   npm install
+   npm run dev
+   ```
+3. Set up the frontend:
+   ```bash
+   cd Frontend
+   cp .env.example .env
+   npm install
+   npm run dev
+   ```
+4. Open `http://localhost:5173`.
 
-### 1. Prerequisites
-- Node.js v20+
-- MySQL Server running locally (create an empty database named `ai_resume_and_cv_analyzer`)
+## Demo Accounts
 
-### 2. Backend Setup
-```bash
-cd Backend
-cp .env.example .env
-# Fill in your MySQL credentials, JWT_SECRET, and GEMINI_API_KEY inside Backend/.env
-npm install
-npm start
-```
-The server starts on `http://localhost:4000`, automatically creates all tables, indexes, and seeds realistic demo accounts & sample jobs.
-
-### 3. Frontend Setup
-```bash
-cd Frontend
-cp .env.example .env
-npm install
-npm run dev
-```
-Open `http://localhost:5173` in your browser.
-
----
-
-## Demo Credentials (Auto-Seeded on First Run)
+These sample accounts are seeded automatically on first startup:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Candidate / Student** | `candidate@resumeiq.demo` | `Candidate@123` |
-| **Employer / Recruiter** | `recruiter@resumeiq.demo` | `Recruiter@123` |
-| **Platform Admin** | `admin@resumeiq.demo` | `Admin@123` |
+| Candidate | `candidate@resumeiq.demo` | `Candidate@123` |
+| Recruiter | `recruiter@resumeiq.demo` | `Recruiter@123` |
+| Admin | `admin@resumeiq.demo` | `Admin@123` |

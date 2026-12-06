@@ -56,9 +56,9 @@ function App() {
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-[#06070B] flex items-center justify-center">
-        <div className="flex items-center gap-3 text-slate-400 text-sm font-mono">
+        <div className="flex items-center gap-3 text-slate-400 text-sm">
           <span className="h-2.5 w-2.5 rounded-full bg-indigo-500 animate-ping" />
-          <span>Initializing ResumeIQ Portal...</span>
+          <span>Loading...</span>
         </div>
       </div>
     );

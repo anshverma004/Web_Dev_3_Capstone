@@ -78,7 +78,7 @@ export const ensureDatabaseIndexes = async () => {
             );
             if (existing.length === 0) {
                 await database.query(idx.ddl);
-                console.log(`✅ [DB Optimizer] Created composite index ${idx.name} on ${idx.table}`);
+                console.log(`[db] created index ${idx.name} on ${idx.table}`);
             }
         } catch (err) {
             // Ignore if table or index structure differs

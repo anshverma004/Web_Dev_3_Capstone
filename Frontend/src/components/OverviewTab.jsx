@@ -15,11 +15,10 @@ function OverviewTab({
           </svg>
         </div>
         <h2 className="text-2xl font-bold text-white font-display">
-          Initialize Your AI Career Workspace
+          Welcome to Your Dashboard
         </h2>
         <p className="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
-          Upload your PDF or DOCX resume to run a deep semantic ATS audit, extract
-          structured project cards, and match with real-time jobs.
+          Upload a PDF or DOCX resume to see your ATS score, review suggestions, and apply to open roles on the job board.
         </p>
         <button
           type="button"
@@ -134,7 +133,7 @@ function OverviewTab({
             <div className="space-y-2.5 text-center sm:text-left">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-md">
-                  Executive Summary
+                  Resume Summary
                 </span>
                 {profile.file_url && (
                   <a
@@ -207,15 +206,13 @@ function OverviewTab({
         <div className="lg:col-span-5 space-y-6">
           <div className="relative rounded-2xl bg-gradient-to-br from-indigo-950/80 via-[#0F1322] to-[#0C0F19] border border-indigo-500/30 p-6 space-y-4 overflow-hidden">
             <span className="inline-block text-[10px] font-mono uppercase tracking-widest bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2.5 py-0.5 rounded-md">
-              Interactive Workspace
+              Side-by-Side View
             </span>
             <h3 className="text-lg font-bold text-white font-display">
-              Split-Screen PDF &amp; AI Resume Studio
+              Resume Analyzer &amp; PDF Viewer
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Inspect your physical uploaded PDF document on the left while
-              auditing extracted projects, certifications, and ATS deductions on
-              the right.
+              Open your uploaded PDF on the left while reviewing extracted projects, certifications, and ATS feedback on the right.
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button

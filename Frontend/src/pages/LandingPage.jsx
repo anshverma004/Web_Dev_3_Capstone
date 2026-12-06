@@ -22,8 +22,7 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
                 ResumeIQ
               </span>
               <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider bg-indigo-500/10 text-indigo-300 border border-indigo-500/25 px-2.5 py-0.5 rounded-full">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Gemini 3.8 Engine
+                Job Portal &amp; ATS
               </span>
             </div>
           </div>
@@ -37,13 +36,13 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
               Browse Jobs
             </button>
             <a href="#features" className="hover:text-white transition">
-              Architecture
+              Features
             </a>
             <a href="#workflow" className="hover:text-white transition">
-              Workflow
+              How It Works
             </a>
             <a href="#comparison" className="hover:text-white transition">
-              Benchmark
+              Compare
             </a>
           </nav>
 
@@ -60,7 +59,7 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
               onClick={onGetStarted}
               className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-xl shadow-lg shadow-indigo-600/25 border border-white/10 transition cursor-pointer"
             >
-              Launch Studio →
+              Get Started →
             </button>
           </div>
         </header>
@@ -69,24 +68,20 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
       {/* Hero Section */}
       <section className="relative pt-14 pb-24 lg:pt-20 lg:pb-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-4xl mx-auto space-y-7">
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md text-xs font-medium text-slate-300 shadow-inner">
-            <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono text-[10px] font-semibold uppercase">
-              New
-            </span>
-            <span>Split-Screen PDF Studio + Live LinkedIn &amp; Internshala Job Matcher</span>
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md text-xs font-medium text-slate-300">
+            <span>Resume ATS Analysis • Verified Job Portal • Recruiter Dashboard</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.06] font-display">
-            Precision AI for{" "}
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.08] font-display">
+            Check your resume.{" "}
             <span className="bg-gradient-to-r from-indigo-400 via-violet-300 to-emerald-400 bg-clip-text text-transparent">
-              ATS Resumes &amp; Live Jobs
+              Apply to better jobs.
             </span>
           </h1>
 
           <p className="text-base sm:text-lg text-slate-400 leading-relaxed max-w-2xl mx-auto">
-            Engineered for ambitious developers and students. Parse complex PDF &amp; DOCX
-            resumes in seconds, uncover exact ATS score deductions, and auto-match with
-            live openings sorted strictly by freshest posting timestamp.
+            Upload your PDF or DOCX resume to get clear ATS feedback, compare versions,
+            and apply directly to verified internships and developer openings—all from one dashboard.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
@@ -129,12 +124,12 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
                 <span className="h-3 w-3 rounded-full bg-amber-400/80" />
                 <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
                 <span className="ml-3 text-xs font-mono text-slate-400">
-                  resumeiq://studio/split-audit
+                  resumeiq.app/dashboard
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  ● Live Feed Connected
+                  Live Preview
                 </span>
               </div>
             </div>
@@ -144,14 +139,14 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
               {/* Left Mockup Sidebar */}
               <div className="lg:col-span-3 p-5 bg-[#080A11] space-y-4">
                 <div className="text-[10px] font-mono uppercase tracking-widest text-slate-500">
-                  Workspace Modules
+                  Navigation
                 </div>
                 <div className="space-y-1.5">
                   {[
-                    { name: "Executive Overview", active: false, tag: "KPIs" },
-                    { name: "Split-Screen Studio", active: true, tag: "PDF + AI" },
-                    { name: "Live Job Intelligence", active: false, tag: "8 Matches" },
-                    { name: "Version Vault", active: false, tag: "v1 → v3" },
+                    { name: "Dashboard", active: false, tag: "Home" },
+                    { name: "Resume Analyzer", active: true, tag: "PDF" },
+                    { name: "Job Board", active: false, tag: "Open" },
+                    { name: "My Resumes", active: false, tag: "v1 - v3" },
                   ].map((m) => (
                     <div
                       key={m.name}
@@ -191,7 +186,7 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-[11px] font-mono uppercase tracking-wider text-indigo-400">
-                      Semantic Document Audit
+                      Resume Review
                     </span>
                     <h3 className="text-base font-bold text-white mt-0.5">
                       Full-Stack Software Engineer Profile
@@ -245,7 +240,7 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
               <div className="lg:col-span-4 p-6 bg-[#080A11]/60 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-400">
-                    Real-Time Job Intelligence
+                    Recent Matches
                   </span>
                   <span className="text-[11px] text-slate-400 font-mono">
                     Sorted: Newest
@@ -300,14 +295,13 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
       <section id="features" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-white/[0.07]">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="text-xs font-mono uppercase tracking-widest text-indigo-400">
-            Enterprise Architecture
+            What&apos;s Included
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2 font-display">
-            Built Like a Silicon Valley Career Platform
+            Everything in One Place for Candidates &amp; Recruiters
           </h2>
           <p className="text-slate-400 mt-3 text-sm sm:text-base">
-            Every workspace is purpose-built to eliminate guesswork between your PDF
-            resume and real-time technical hiring boards.
+            Review resumes, track applications, post openings, and shortlist candidates without jumping across tools.
           </p>
         </div>
 
@@ -363,19 +357,19 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                step: "01 // INGEST",
-                title: "Drop Your PDF or DOCX",
-                desc: "Our binary parser extracts raw text while Multer sanitizes and versions your document in MySQL.",
+                step: "Step 1",
+                title: "Upload Your Resume",
+                desc: "Upload a PDF or DOCX file to extract skills, projects, and education while keeping older versions saved.",
               },
               {
-                step: "02 // AUDIT",
-                title: "Inspect Split-Screen ATS Fixes",
-                desc: "Gemini 3.8 Flash grades your resume from 0–100 and generates project-specific improvements.",
+                step: "Step 2",
+                title: "Review ATS Feedback",
+                desc: "Inspect your resume side-by-side with your ATS score and a simple list of fixes to strengthen weak sections.",
               },
               {
-                step: "03 // MATCH",
-                title: "Apply to Fresh Matched Roles",
-                desc: "Filter live jobs by India, Gurugram, Delhi NCR, Bangalore, or Remote with instant match percentages.",
+                step: "Step 3",
+                title: "Apply & Track Status",
+                desc: "Apply to verified portal jobs with one click, track recruiter updates, or browse recent external job listings.",
               },
             ].map((item, idx) => (
               <div
@@ -433,9 +427,9 @@ function LandingPage({ onSignIn, onGetStarted, onBrowseJobs }) {
       <footer className="border-t border-white/[0.08] py-8 bg-[#05060A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span className="font-semibold text-slate-300">
-            ResumeIQ — AI Resume &amp; Real-Time Job Intelligence
+            ResumeIQ — Job &amp; Internship Portal
           </span>
-          <span>Engineered with React, Tailwind CSS, Node.js, MySQL &amp; Gemini AI</span>
+          <span>Built with React, Tailwind CSS, Node.js, Express &amp; MySQL</span>
         </div>
       </footer>
     </div>
