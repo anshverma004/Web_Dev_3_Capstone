@@ -4,10 +4,15 @@ export const securityHeadersMiddleware = (req, res, next) => {
     res.setHeader("X-XSS-Protection", "1; mode=block");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("X-DNS-Prefetch-Control", "off");
-    // Allow our React Frontend (5173/5174) to embed /uploads/*.pdf inside Split-Screen Studio iframe
+    const allowedFrameOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174")
+        .split(",")
+        .map((o) => o.trim())
+        .filter(Boolean)
+        .join(" ");
+    // Allow our React Frontend (local & production) to embed /uploads/*.pdf inside Split-Screen Studio iframe
     res.setHeader(
         "Content-Security-Policy",
-        "frame-ancestors 'self' http://localhost:5173 http://localhost:5174;"
+        `frame-ancestors 'self' ${allowedFrameOrigins};`
     );
     next();
 };

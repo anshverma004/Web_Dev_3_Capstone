@@ -10,7 +10,8 @@ const BACKEND_ROOT = path.resolve(__dirname, "..");
 // --- CLOUD STORAGE ADAPTER (CLOUDFLARE R2 / AWS S3 + LOCAL EDGE FALLBACK) ---
 export const resolveStorageMetadata = (fileName, filePath) => {
     const cloudCdnBase = process.env.CLOUDFLARE_R2_PUBLIC_URL || process.env.AWS_S3_CDN_URL || null;
-    const localEdgeBase = `http://localhost:${process.env.SERVER_PORT || 4000}/uploads`;
+    const backendBase = (process.env.BACKEND_URL || `http://localhost:${process.env.PORT || process.env.SERVER_PORT || 4000}`).replace(/\/$/, "");
+    const localEdgeBase = `${backendBase}/uploads`;
 
     let sha256 = null;
     try {

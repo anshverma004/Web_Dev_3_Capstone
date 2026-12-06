@@ -22,7 +22,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.SERVER_PORT || 4000;
+app.set("trust proxy", 1);
+const PORT = process.env.PORT || process.env.SERVER_PORT || 4000;
 
 const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174")
     .split(",")

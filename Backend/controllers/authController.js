@@ -4,6 +4,15 @@ import database from "../database.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const getCookieOptions = () => {
+    const isProd = process.env.NODE_ENV === "production";
+    return {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax"
+    };
+};
+
 const issueAuthCookie = (res, user) => {
     const token = jwt.sign(
         { id: user.id, name: user.name, email: user.email, role: user.role || "candidate" },
@@ -12,9 +21,7 @@ const issueAuthCookie = (res, user) => {
     );
 
     res.cookie("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        ...getCookieOptions(),
         maxAge: 24 * 60 * 60 * 1000
     });
 };
@@ -112,11 +119,7 @@ export const login = async (req, res) => {
 };
 
 export const logout = (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax"
-    });
+    res.clearCookie("token", getCookieOptions());
     return res.status(200).json({ message: "Logged out successfully" });
 };
 
